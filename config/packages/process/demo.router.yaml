@@ -1,0 +1,61 @@
+cleverage_process:
+    configurations:
+        demo.router:
+            description: >
+                Dispatches the lines of a catalog between several processings according to their content, with the
+                router task and the conditional branches of a task (process-bundle 6.0): the products and categories
+                go to their own branch, the comments are ignored, the big products (total over 1000) are also flagged
+                (mode all), a line of no known type goes to the default branch. Every line is counted.
+            help: >
+                Ex: bin/console cleverage:process:execute demo.router -vv
+                (cleverage:process:help demo.router shows the branch leading to each task)
+            tasks:
+                read:
+                    task: constant_iterable_output
+                    options:
+                        output:
+                            - { type: product, code: P001, label: Chair, total: 10 }
+                            - { type: category, code: C01, label: Furniture, total: ~ }
+                            - { type: product, code: P002, label: Table, total: 2500 }
+                            - { type: comment, code: ~, label: 'File of 2026-12-03', total: ~ }
+                            - { type: promo, code: X1, label: 'Black Friday', total: ~ }
+                    outputs: [ route ]
+                route:
+                    task: router
+                    options:
+                        mode: all # first (default): only the first matching branch, in the order of the conditions
+                        conditions:
+                            product: { match: { '[type]': product } }
+                            category: { match: { '[type]': category } }
+                            comment: { match: { '[type]': comment } }
+                            big: { expression: 'data["type"] == "product" and data["total"] > 1000' }
+                        default: unknown # without a default branch: error outputs of the router, with a warning
+                    outputs: [ count ] # every line
+                    branches:
+                        product: [ log_product ]
+                        category: [ log_category ]
+                        comment: [ ] # ignored on purpose
+                        big: [ log_big ] # P002 goes to log_product and log_big (mode all)
+                        unknown: [ log_unknown ] # promo
+                count:
+                    task: stat_counter # logs the number of lines at the end
+                log_product:
+                    task: logger
+                    options:
+                        level: info
+                        message: Product
+                log_category:
+                    task: logger
+                    options:
+                        level: info
+                        message: Category
+                log_big:
+                    task: logger
+                    options:
+                        level: notice
+                        message: Big product
+                log_unknown:
+                    task: logger
+                    options:
+                        level: warning
+                        message: Unknown line type
