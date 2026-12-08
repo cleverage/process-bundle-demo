@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.tasks_edge.advanced_stat_counter:
             description: >

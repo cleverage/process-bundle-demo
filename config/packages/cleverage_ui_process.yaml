@@ -1,5 +1,5 @@
 # See https://github.com/cleverage/ui-process-bundle/blob/main/docs/reference/01-bundle_configuration.md
-clever_age_ui_process:
+cleverage_ui_process:
     security:
         # Roles that can be granted to a user from the user form
         roles: ['ROLE_ADMIN']

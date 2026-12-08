@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Symfony 7.4 demo project showcasing [`cleverage/process-bundle`](https://github.com/cleverage/process-bundle) v5 and its bridge bundles (archive, cache, doctrine, flysystem, rest, soap, ui). The "product" here is not PHP code — it is the **process configurations** under `config/packages/process/`. Each file demonstrates one feature of the process ecosystem. `src/` contains only a handful of glue classes (entities, fixtures, a few custom adapters/DTOs).
+A Symfony 7.4 demo project showcasing [`cleverage/process-bundle`](https://github.com/cleverage/process-bundle) v6 and its bridge bundles (archive, cache, doctrine, flysystem, rest, soap, ui). The "product" here is not PHP code — it is the **process configurations** under `config/packages/process/`. Each file demonstrates one feature of the process ecosystem. `src/` contains only a handful of glue classes (entities, fixtures, a few custom adapters/DTOs).
 
-> **Convention — how features are exercised here.** Features (including bug reproductions and regression checks) must be demonstrated **primarily through `clever_age_process` configurations**, each named with a `demo.` prefix and placed under `config/packages/process/` (one file per process, auto-imported). Reach for a throwaway PHP script or a custom `src/` command only as a last resort when a behaviour genuinely cannot be expressed as a process; prefer composing existing tasks and (generic) transformers instead. Example: issue-#24 SFTP reproduction lives in `config/packages/process/demo.sftp_stale_connection.yaml`.
+> **Convention — how features are exercised here.** Features (including bug reproductions and regression checks) must be demonstrated **primarily through `cleverage_process` configurations**, each named with a `demo.` prefix and placed under `config/packages/process/` (one file per process, auto-imported). Reach for a throwaway PHP script or a custom `src/` command only as a last resort when a behaviour genuinely cannot be expressed as a process; prefer composing existing tasks and (generic) transformers instead. Example: issue-#24 SFTP reproduction lives in `config/packages/process/demo.sftp_stale_connection.yaml`.
 
 ## Environment & commands
 
@@ -48,7 +48,7 @@ Each config's `help:` line shows a concrete example. `-c key:"'value'"` injects 
 
 `composer.json` pins `preferred-install: { "cleverage/*": "source" }`, so these bundles are checked out as **full source** under `vendor/cleverage/` (with their own `src/`, `docs/`, `tests/`) — read them directly to understand behaviour rather than guessing. Each `demo.*` process in this project exercises one of them.
 
-**`process-bundle` (core, v5)** — the engine. Everything else plugs into it.
+**`process-bundle` (core, v6)** — the engine. Everything else plugs into it.
 - **Model / lifecycle** (`src/Model/`): a process is a graph of tasks; each task is a service implementing `TaskInterface::execute(ProcessState $state)`. `ProcessState` is the data bus passed task-to-task — `getInput()`/`setOutput()`/`setErrorOutput()`, `stop()`, plus `getContext()` and `getContextualizedOption()` (the `-c key:value` values). Optional lifecycle interfaces refine a task: `IterableTaskInterface` (emit many outputs from one input), `BlockingTaskInterface` (wait for all inputs before proceeding), `Initializable/Flushable/FinalizableTaskInterface`, and `AbstractConfigurableTask` (OptionsResolver-based options).
 - **Tasks** (`src/Task/`): the generic building blocks referenced in configs — `ConstantOutputTask`, `TransformerTask`, `File/Csv/*`, `File/JsonStream/*`, `File/Xml|Yaml/*`, `Serialization/*` (normalize/denormalize/(de)serialize), `Validation/ValidatorTask`, `Debug/*` (`DebugTask`, `DieTask`, `StopwatchTask`, `ErrorForwarderTask`), `Reporting/*` (`LoggerTask`, stat counters), aggregators/iterators, and `Process/*` (run sub-processes or shell commands).
 - **Transformers** (`src/Transformer/`): the value-mapping library used inside `TransformerTask` and `generic_transformers` — `MappingTransformer`, `CallbackTransformer`, `CastTransformer`, `RulesTransformer`, `Array/*`, `String/*` (implode, explode, slugify, sprintf, preg_match…), `Date/*`, `Object/*`, `Serialization/*`, `Xml/XpathEvaluatorTransformer`.
@@ -61,7 +61,7 @@ Each config's `help:` line shows a concrete example. `-c key:"'value'"` injects 
 - `flysystem-process-bundle` — `FileFetchTask`, `ListContentTask`, `RemoveFileTask` over Flysystem storages (config in `config/packages/flysystem.yaml`); the demo also uses SFTP.
 - `archive-process-bundle` — `ZipTask` / `UnzipTask`.
 - `cache-process-bundle` — `GetTask` / `SetTask` backed by a tagged `cleverage.cache.adapter` (see the `app.cache.memory` pool in `services.yaml`).
-- `ui-process-bundle` (v3) — the **web UI** at `/process` (no process tasks). Built on EasyAdmin: dashboard, process list/launch/upload-and-run actions, `User` auth, and it **persists every run** — `ProcessExecution`, `LogRecord`, `ProcessSchedule` entities. Its Doctrine migrations ship in the bundle (`vendor/cleverage/ui-process-bundle/src/Migrations/`), which is why `make doctrine/migrations` creates those tables. It also provides the Scheduler integration behind `src/Schedule.php`.
+- `ui-process-bundle` (v4) — the **web UI** at `/process` (no process tasks). Built on EasyAdmin: dashboard, process list/launch/upload-and-run actions, `User` auth, and it **persists every run** — `ProcessExecution`, `LogRecord`, `ProcessSchedule` entities. Its Doctrine migrations ship in the bundle (`vendor/cleverage/ui-process-bundle/src/Migrations/`), which is why `make doctrine/migrations` creates those tables. It also provides the Scheduler integration behind `src/Schedule.php`.
 
 To find how a task behaves or what options it accepts, open its class under the relevant `vendor/cleverage/*/src/Task/` and its matching page under that bundle's `docs/reference/`.
 
@@ -85,7 +85,7 @@ docker compose -f .docker/compose.yaml run --rm -T --user root php bash -c \
 A process = a named graph of **tasks**. Read `config/packages/process/demo.transformer.yaml` first — it is the canonical, self-documenting example. Key structure:
 
 ```yaml
-clever_age_process:
+cleverage_process:
     configurations:
         demo.<name>:
             description: ...        # shown in UI / process list
@@ -94,7 +94,7 @@ clever_age_process:
             options:
                 ui: { ... }         # controls the UiProcessBundle launch form (ui_launch_mode: form, then
                                     #   form: input / context fields with type, options incl. constraints, default;
-                                    #   entrypoint_type / default / constraints are deprecated since ui 3.5)
+                                    #   the former entrypoint_type / default / constraints options are removed in ui 4.0)
             tasks:
                 <taskName>:
                     task: <code>               # the task code (e.g. transformer, debug, rest_request)
@@ -105,9 +105,9 @@ clever_age_process:
 
 Tasks pass data along `outputs` edges. `TransformerTask` chains named **transformers** (mapping, callback, sprintf, slugify, array_map, cast, …). Bridge bundles contribute their own tasks (`RestProcessBundle\Task\RequestTask`, `SoapProcessBundle`, doctrine readers/writers, archive zip/unzip, sftp, cache).
 
-- **Generic transformers** (project-wide reusable transformer aliases like `uppercase`, `json_decode`, `substr`) are defined once in `config/packages/clever_age_process.yaml` under `clever_age_process.generic_transformers` and referenced by name in any process.
+- **Generic transformers** (project-wide reusable transformer aliases like `uppercase`, `json_decode`, `substr`) are defined once in `config/packages/cleverage_process.yaml` under `cleverage_process.generic_transformers` and referenced by name in any process.
 - `default_error_strategy: stop` is set globally there too.
-- All process files are auto-imported via `imports: [{ resource: process/ }]` in `clever_age_process.yaml`. Adding a new `demo.*.yaml` under `config/packages/process/` is enough to register a new process.
+- All process files are auto-imported via `imports: [{ resource: process/ }]` in `cleverage_process.yaml`. Adding a new `demo.*.yaml` under `config/packages/process/` is enough to register a new process.
 
 ## Wiring custom PHP into processes (`config/services.yaml`)
 

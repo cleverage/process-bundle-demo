@@ -1,8 +1,8 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.archive.zip_relative_path:
             description: >
-                Zip a file given by a path relative to the current directory, without files_base_path. The file must be
+                Zip a file given by a path relative to the current directory, without base_path. The file must be
                 found (cleverage/archive-process-bundle#16).
             help: >
                 Ex: bin/console cleverage:process:execute demo.archive.zip_relative_path (from the project directory)
@@ -14,7 +14,7 @@ clever_age_process:
                 zip:
                     task: archive_zip
                     options:
-                        filename: '%kernel.project_dir%/var/data/demo_zip_relative_path.zip'
+                        file_path: '%kernel.project_dir%/var/data/demo_zip_relative_path.zip'
                         files: 'var/data/sample.txt'
                     outputs: [debug]
 

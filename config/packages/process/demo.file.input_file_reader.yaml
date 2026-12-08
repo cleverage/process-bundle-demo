@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.file.input_file_reader:
             description: >
@@ -13,12 +13,12 @@ clever_age_process:
                 entry:
                     task: constant_output
                     options:
-                        output: '/var/data'
+                        output: 'var/data'
                     outputs: directory
                 directory:
                     task: input_folder_browser
                     options:
-                        base_folder_path: '%kernel.project_dir%'
+                        base_path: '%kernel.project_dir%'
                     outputs: read
                 read:
                     task: input_file_reader

@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.file.file_reader:
             description: >
@@ -13,7 +13,7 @@ clever_age_process:
                 entry:
                     task: file_reader
                     options:
-                        filename: '%kernel.project_dir%/var/data/sample.txt'
+                        file_path: '%kernel.project_dir%/var/data/sample.txt'
                     outputs: debug
                 debug:
                     task: debug

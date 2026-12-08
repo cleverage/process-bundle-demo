@@ -1,18 +1,20 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.mapping_array_target_path:
             description: >
                 Write target properties on an array destination with MappingTransformer
                 (cleverage/process-bundle#117): a simple name and the index notation are written as expected, while a
-                nested path ("address.city") creates a literal key and triggers a deprecation (it will throw in v6.0)
+                nested path ("address.city") throws an UnexpectedValueException since 6.0 (a literal key and a
+                deprecation in 5.x)
             help: >
                 Ex: bin/console cleverage:process:execute demo.mapping_array_target_path -vv
-                (outputs ['name' => 'John', 'address.city' => 'Lyon', 'address' => ['zip' => '69005'],
-                'contact.email' => 'john@example.com'], with a deprecation logged for "address.city")
+                (outputs ['name' => 'John', 'address' => ['city' => 'Lyon', 'zip' => '69005'],
+                'contact.email' => 'john@example.com'] from "transform"; "nested_path" fails with "The target property
+                'address.city' cannot be set in an array destination", skipped: its error branch outputs the input)
             tasks:
                 entry:
                     task: constant_output
-                    outputs: [ transform ]
+                    outputs: [ transform, nested_path ]
                     options:
                         output:
                             name: John
@@ -29,12 +31,28 @@ clever_age_process:
                                 mapping:
                                     name: # simple name: "name" key
                                         code: '[name]'
-                                    address.city: # nested path: deprecated "address.city" literal key
+                                    '[address][city]': # index notation: nested array
                                         code: '[city]'
-                                    '[address][zip]': # index notation: nested array
+                                    '[address][zip]':
                                         code: '[zip]'
                                     '[contact.email]': # index notation: "contact.email" literal key
                                         code: '[email]'
 
+                # A nested path cannot be written on an array destination: the transformer throws, the item is
+                # skipped and sent to the error branch
+                nested_path:
+                    task: transformer
+                    error_strategy: skip
+                    error_outputs: [ error_debug ]
+                    options:
+                        transformers:
+                            mapping:
+                                mapping:
+                                    address.city:
+                                        code: '[city]'
+
                 debug:
+                    task: debug
+
+                error_debug:
                     task: debug

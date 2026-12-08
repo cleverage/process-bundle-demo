@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.doctrine.entitymanager.reader_remover:
             description: >
@@ -13,7 +13,7 @@ clever_age_process:
                 entry:
                     task: doctrine_reader
                     options:
-                        class_name: 'App\Entity\Book'
+                        class: 'App\Entity\Book'
                         criteria:
                             title: 'Dracula'
                     outputs: [dump]
@@ -29,7 +29,7 @@ clever_age_process:
                 refetch:
                     task: doctrine_reader
                     options:
-                        class_name: 'App\Entity\Book'
+                        class: 'App\Entity\Book'
                         criteria:
                             title: 'Dracula'
                     outputs: [dumpnullid]

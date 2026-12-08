@@ -2,7 +2,7 @@
 imports:
     - { resource: process/ }
 
-clever_age_process:
+cleverage_process:
     # Behavior of a task that encounters an error without its own "error_strategy": stop or skip
     default_error_strategy: stop
 

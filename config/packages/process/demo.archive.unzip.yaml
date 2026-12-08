@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.archive.unzip:
             description: >
@@ -14,7 +14,7 @@ clever_age_process:
                     task: constant_output
                     options:
                         output:
-                            filename: '%kernel.project_dir%/var/data/archive.zip'
+                            file_path: '%kernel.project_dir%/var/data/archive.zip'
                             destination: '%kernel.project_dir%/var/data/unzip_archive'
                     outputs: entry
                 entry:
