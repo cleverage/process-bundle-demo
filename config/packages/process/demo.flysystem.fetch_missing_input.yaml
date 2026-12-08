@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.flysystem.fetch_missing_input:
             description: >
@@ -29,7 +29,7 @@ clever_age_process:
                 write_0:
                     task: file_writer
                     options:
-                        filename: '%kernel.project_dir%/var/storage/fetch_source/a.txt'
+                        file_path: '%kernel.project_dir%/var/storage/fetch_source/a.txt'
                     outputs: [ inputs ]
 
                 inputs:

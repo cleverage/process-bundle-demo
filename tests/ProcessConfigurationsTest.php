@@ -49,9 +49,9 @@ final class ProcessConfigurationsTest extends KernelTestCase
         $codes = [];
         $files = (new Finder())->files()->in(\dirname(__DIR__).'/config/packages/process')->name('*.yaml');
         foreach ($files as $file) {
-            /** @var array{clever_age_process?: array{configurations?: array<string, mixed>}} $config */
+            /** @var array{cleverage_process?: array{configurations?: array<string, mixed>}} $config */
             $config = Yaml::parseFile($file->getPathname(), Yaml::PARSE_CONSTANT | Yaml::PARSE_CUSTOM_TAGS);
-            foreach (array_keys($config['clever_age_process']['configurations'] ?? []) as $code) {
+            foreach (array_keys($config['cleverage_process']['configurations'] ?? []) as $code) {
                 $codes[] = (string) $code;
             }
         }

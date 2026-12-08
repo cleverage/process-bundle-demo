@@ -11,74 +11,27 @@ permissions:
 
 jobs:
   test:
-    name: PHP ${{ matrix.php-version }} + ${{ matrix.dependencies }} + ${{ matrix.variant }}
+    name: PHP ${{ matrix.php-version }} + ${{ matrix.dependencies }}${{ matrix.symfony-require && format(' + Symfony {0}', matrix.symfony-require) || '' }}
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.allowed-to-fail }}
     env:
       SYMFONY_REQUIRE: ${{matrix.symfony-require}}
 
     strategy:
+      fail-fast: false
       matrix:
-        php-version:
-          - '8.2'
-          - '8.3'
-          - '8.4'
-          - '8.5'
-        dependencies: [highest]
-        allowed-to-fail: [false]
-        symfony-require: ['']
-        variant: [normal]
         include:
-          - php-version: '8.2'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 6.4.*
-            variant: symfony/symfony:"6.4.*"
-          - php-version: '8.2'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 7.4.*
-            variant: symfony/symfony:"7.4.*"
-          - php-version: '8.3'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 6.4.*
-            variant: symfony/symfony:"6.4.*"
-          - php-version: '8.3'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 7.4.*
-            variant: symfony/symfony:"7.4.*"
-          - php-version: '8.4'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 6.4.*
-            variant: symfony/symfony:"6.4.*"
-          - php-version: '8.4'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 7.4.*
-            variant: symfony/symfony:"7.4.*"
-          - php-version: '8.4'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 8.*
-            variant: symfony/symfony:"8.*"
-          - php-version: '8.5'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 6.4.*
-            variant: symfony/symfony:"6.4.*"
-          - php-version: '8.5'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 7.4.*
-            variant: symfony/symfony:"7.4.*"
-          - php-version: '8.5'
-            dependencies: highest
-            allowed-to-fail: false
-            symfony-require: 8.*
-            variant: symfony/symfony:"8.*"
+          # Lowest versions allowed by composer.json, on the lowest and the highest supported PHP versions (the old
+          # versions of a dependency may trigger deprecations of the recent PHP versions)
+          - { php-version: '8.3', dependencies: lowest, symfony-require: '' }
+          - { php-version: '8.6', dependencies: lowest, symfony-require: '' }
+          # Highest versions, for each supported Symfony version (8.x requires PHP 8.4)
+          - { php-version: '8.3', dependencies: highest, symfony-require: 7.4.* }
+          - { php-version: '8.4', dependencies: highest, symfony-require: 7.4.* }
+          - { php-version: '8.4', dependencies: highest, symfony-require: 8.* }
+          - { php-version: '8.5', dependencies: highest, symfony-require: 7.4.* }
+          - { php-version: '8.5', dependencies: highest, symfony-require: 8.* }
+          - { php-version: '8.6', dependencies: highest, symfony-require: 7.4.* }
+          - { php-version: '8.6', dependencies: highest, symfony-require: 8.* }
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -86,13 +39,21 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php-version }}
-          coverage: pcov
-          tools: composer:v2, flex
+          # No pcov release builds on PHP 8.6 yet (1.0.12 fails): it is built from source in the next step
+          coverage: ${{ matrix.php-version == '8.6' && 'none' || 'pcov' }}
+          tools: composer:v2, flex, phpize, php-config
+      # The PHP 8.6 build fix (krakjoe/pcov#134) is not released yet: remove this step and the coverage condition
+      # above once a pcov release supports PHP 8.6.
+      - name: Build pcov from source (PHP 8.6)
+        if: matrix.php-version == '8.6'
+        run: |
+          curl -fsSL https://github.com/krakjoe/pcov/archive/3795c08561d69ca7f55f693492de59a65a6a182d.tar.gz | tar xz -C /tmp
+          cd /tmp/pcov-3795c08561d69ca7f55f693492de59a65a6a182d
+          phpize && ./configure && make -j"$(nproc)" && sudo make install
+          echo 'extension=pcov' | sudo tee "$(php-config --ini-dir)/20-pcov.ini"
+          php --ri pcov
       - name: Add PHPUnit matcher
         run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
-      - name: Install variant
-        if: matrix.variant != 'normal' && !startsWith(matrix.variant, 'symfony/symfony')
-        run: composer require ${{ matrix.variant }} --no-update
       - name: Install Composer dependencies (${{ matrix.dependencies }})
         uses: ramsey/composer-install@26d8a556604053a9612623447203a691f406fbe6 # v4
         with:

@@ -1,0 +1,41 @@
+cleverage_process:
+    configurations:
+        demo.archive.zip_base_path:
+            description: >
+                Zip a file whose path contains base_path twice: only the leading base_path must be removed
+                to build the archive entry name (cleverage/archive-process-bundle#16).
+            help: >
+                Ex: bin/console cleverage:process:execute demo.archive.zip_base_path && unzip -l var/data/demo_zip_base_path.zip
+            options:
+                ui:
+                    source: Bar
+                    target: Foo
+            tasks:
+                # Extracts archived_file.txt into <base_path>/backup/<base_path>/
+                unzip:
+                    task: archive_unzip
+                    options:
+                        file_path: '%kernel.project_dir%/var/data/archive.zip'
+                        destination: 'var/data/demo_zip_base_path/backup/var/data'
+                    outputs: [zip_input]
+
+                # UnzipTask outputs the destination directory (a string): replace it with the ZipTask input
+                zip_input:
+                    task: transformer
+                    options:
+                        transformers:
+                            constant:
+                                constant:
+                                    files: 'var/data/demo_zip_base_path/backup/var/data/archived_file.txt'
+                    outputs: [zip]
+
+                # Paths are relative to the project directory: expected entry "demo_zip_base_path/backup/var/data/archived_file.txt"
+                zip:
+                    task: archive_zip
+                    options:
+                        file_path: '%kernel.project_dir%/var/data/demo_zip_base_path.zip'
+                        base_path: 'var/data'
+                    outputs: [debug]
+
+                debug:
+                    task: debug

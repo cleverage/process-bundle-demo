@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.archive.zip_write_failure:
             description: >
@@ -14,9 +14,9 @@ clever_age_process:
                 zip:
                     task: archive_zip
                     options:
-                        filename: '%kernel.project_dir%/var/data/missing_directory/demo_zip_write_failure.zip'
+                        file_path: '%kernel.project_dir%/var/data/missing_directory/demo_zip_write_failure.zip'
                         files: '%kernel.project_dir%/var/data/sample.txt'
-                        files_base_path: '%kernel.project_dir%/var/data'
+                        base_path: '%kernel.project_dir%/var/data'
                     outputs: [debug]
 
                 debug:

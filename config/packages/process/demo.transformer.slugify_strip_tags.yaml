@@ -1,9 +1,10 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.transformer.slugify_strip_tags:
             description: >
-                slugify transformer and its strip_tags option (5.7): the HTML tags are stripped by default
-                ("<b>Hello</b> world" gives "hello_world"); with strip_tags false, they are slugified as text.
+                slugify transformer and its strip_tags option (5.7): since 6.0, the HTML tags are kept as words by
+                default ("<b>Hello</b> world" gives "b_hello_b_world"); with strip_tags true, they are stripped
+                ("hello_world").
             help: >
                 Ex: bin/console cleverage:process:execute demo.transformer.slugify_strip_tags -vv
             tasks:
@@ -11,19 +12,19 @@ clever_age_process:
                     task: constant_output
                     options:
                         output: '<b>Hello</b> world'
-                    outputs: [default, keep_tags]
+                    outputs: [default, strip_tags]
                 default:
                     task: transformer
                     options:
                         transformers:
                             slugify: ~
                     outputs: [debug]
-                keep_tags:
+                strip_tags:
                     task: transformer
                     options:
                         transformers:
                             slugify:
-                                strip_tags: false
+                                strip_tags: true
                     outputs: [debug]
                 debug:
                     task: debug

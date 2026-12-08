@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     generic_transformers:
         demo_wrap: # wrap the value between a prefix and an optional suffix
             contextual_options:

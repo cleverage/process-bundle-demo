@@ -1,8 +1,8 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.transformer.sprintf_dynamic_width:
             description: >
-                sprintf with a width or a precision given as an argument (5.9, #449): "%*d", "%.*f" and "%1$*2$d" are
+                sprintf with a width or a precision given as an argument (5.9, #449): "%%*d", "%%.*f" and "%%1$*2$d" are
                 accepted by the validation of the "format" option (rejected since 5.7). The input is the list of the
                 arguments of vsprintf().
             help: >

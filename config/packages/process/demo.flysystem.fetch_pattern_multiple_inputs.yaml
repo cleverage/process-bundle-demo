@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.flysystem.fetch_pattern_multiple_inputs:
             description: >
@@ -29,13 +29,13 @@ clever_age_process:
                 write_0:
                     task: file_writer
                     options:
-                        filename: '%kernel.project_dir%/var/storage/fetch_source/a.txt'
+                        file_path: '%kernel.project_dir%/var/storage/fetch_source/a.txt'
                     outputs: [ write_1 ]
 
                 write_1:
                     task: file_writer
                     options:
-                        filename: '%kernel.project_dir%/var/storage/fetch_source/b.txt'
+                        file_path: '%kernel.project_dir%/var/storage/fetch_source/b.txt'
                     outputs: [ inputs ]
 
                 inputs:

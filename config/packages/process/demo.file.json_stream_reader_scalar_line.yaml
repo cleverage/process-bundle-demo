@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.file.json_stream_reader_scalar_line:
             description: >
@@ -15,7 +15,7 @@ clever_age_process:
                     task: file_writer
                     outputs: [ read ]
                     options:
-                        filename: '%kernel.project_dir%/var/data/json_stream_scalar_line.jsonl'
+                        file_path: '%kernel.project_dir%/var/data/json_stream_scalar_line.jsonl'
                 read:
                     task: json_stream_reader
                     outputs: [ debug ]

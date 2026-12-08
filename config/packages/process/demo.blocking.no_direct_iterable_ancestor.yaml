@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.blocking.no_direct_iterable_ancestor:
             description: >

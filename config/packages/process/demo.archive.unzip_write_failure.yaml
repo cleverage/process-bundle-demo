@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.archive.unzip_write_failure:
             description: >
@@ -14,7 +14,7 @@ clever_age_process:
                 unzip:
                     task: archive_unzip
                     options:
-                        filename: '%kernel.project_dir%/var/data/archive.zip'
+                        file_path: '%kernel.project_dir%/var/data/archive.zip'
                         destination: '%kernel.project_dir%/var/data/sample.txt'
                     outputs: [debug]
 

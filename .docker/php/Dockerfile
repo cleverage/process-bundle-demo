@@ -1,3 +1,5 @@
+# Stays on PHP 8.5 until PHP-CS-Fixer supports PHP 8.6 (PHP-CS-Fixer/PHP-CS-Fixer#9954), as in the bundles. The
+# php:8.6 images no longer ship mbstring: install it with libonig-dev (docker-php-ext-install mbstring).
 ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-fpm
 

@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.flysystem.fetch_write_failure:
             description: >
@@ -21,14 +21,14 @@ clever_age_process:
                     task: file_writer
                     description: The file to copy, in local.storage
                     options:
-                        filename: '%local.storage.dir%/demo_fetch_write_failure.txt'
+                        file_path: '%local.storage.dir%/demo_fetch_write_failure.txt'
                     outputs: [block_destination]
 
                 block_destination:
                     task: file_writer
                     description: Creates a directory named like the file in local.storage.fetch_failure, so writing the file fails
                     options:
-                        filename: '%kernel.project_dir%/var/storage/fetch_failure/demo_fetch_write_failure.txt/blocker'
+                        file_path: '%kernel.project_dir%/var/storage/fetch_failure/demo_fetch_write_failure.txt/blocker'
                     outputs: [filename]
 
                 filename:

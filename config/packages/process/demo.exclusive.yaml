@@ -1,4 +1,4 @@
-clever_age_process:
+cleverage_process:
     configurations:
         demo.exclusive:
             description: >
@@ -28,7 +28,7 @@ clever_age_process:
                     task: transformer
                     options:
                         transformers:
-                            sleep: ~ # generic transformer of config/packages/clever_age_process.yaml
+                            sleep: ~ # generic transformer of config/packages/cleverage_process.yaml
                     outputs: [log]
                 log:
                     task: logger
