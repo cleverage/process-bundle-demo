@@ -1,0 +1,32 @@
+cleverage_process:
+    configurations:
+        demo.wiremock.paginated_link:
+            description: >
+                WireMock: read a collection paginated by the Link response header (rest_paginated_request, type link,
+                stubs paginated-authors-page-*.json): follows the rel="next" URL, absolute on page 1, relative on
+                page 2, until a page has no next link; the next URL must be under the base URI of the client
+            help: >
+                Ex: bin/console cleverage:process:execute demo.wiremock.paginated_link
+            tasks:
+                read_authors:
+                    task: rest_paginated_request
+                    options:
+                        client: wiremock
+                        url: '/paginated/authors'
+                        pagination:
+                            type: link
+                    outputs: [ decode ]
+
+                decode:
+                    task: transformer
+                    options:
+                        transformers:
+                            json_decode: ~
+                    outputs: [ iterate ]
+
+                iterate:
+                    task: input_iterator
+                    outputs: [ debug ]
+
+                debug:
+                    task: debug

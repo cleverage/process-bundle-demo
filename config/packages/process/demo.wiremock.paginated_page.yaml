@@ -1,0 +1,39 @@
+cleverage_process:
+    configurations:
+        demo.wiremock.paginated_page:
+            description: >
+                WireMock: read a collection paginated by page number (rest_paginated_request, type page, stubs
+                paginated-books-page-*.json): one request per page (page=1, 2, 3 with per_page=2), until a page holds
+                fewer than 2 books; each page is decoded and its books iterated
+            help: >
+                Ex: bin/console cleverage:process:execute demo.wiremock.paginated_page
+            tasks:
+                read_books:
+                    task: rest_paginated_request
+                    options:
+                        client: wiremock
+                        url: '/paginated/books'
+                        data: { status: published }
+                        pagination:
+                            type: page
+                            limit_parameter: per_page
+                            limit: 2
+                            items_path: '[data]'
+                            max_pages: 10 # Safeguard
+                    outputs: [ decode ]
+
+                decode:
+                    task: transformer
+                    options:
+                        transformers:
+                            json_decode: ~
+                            property_accessor:
+                                property_path: '[data]'
+                    outputs: [ iterate ]
+
+                iterate:
+                    task: input_iterator
+                    outputs: [ debug ]
+
+                debug:
+                    task: debug

@@ -1,0 +1,39 @@
+{
+  "name": "Pagination by cursor in a POST body (rest_paginated_request, type cursor): page 1 of 3, the next cursor is in meta.next_cursor",
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/paginated/books/search",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.query[?(@.author == 'Hugo')]"
+      },
+      {
+        "matchesJsonPath": {
+          "expression": "$.cursor",
+          "absent": true
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": [
+        {
+          "title": "Les Misérables",
+          "author": "Victor Hugo"
+        },
+        {
+          "title": "Notre-Dame de Paris",
+          "author": "Victor Hugo"
+        }
+      ],
+      "meta": {
+        "next_cursor": "c2"
+      }
+    }
+  }
+}

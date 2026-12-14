@@ -1,0 +1,27 @@
+{
+  "name": "Pagination by Link header (rest_paginated_request, type link): page 1 of 3, absolute next link",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/paginated/authors",
+    "queryParameters": {
+      "page": {
+        "absent": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "Link": "<{{request.baseUrl}}/api/paginated/authors?page=2>; rel=\"next\", <{{request.baseUrl}}/api/paginated/authors?page=3>; rel=\"last\""
+    },
+    "jsonBody": [
+      {
+        "name": "Victor Hugo"
+      },
+      {
+        "name": "Émile Zola"
+      }
+    ]
+  }
+}

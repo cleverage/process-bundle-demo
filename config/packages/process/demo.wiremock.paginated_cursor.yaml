@@ -1,0 +1,37 @@
+cleverage_process:
+    configurations:
+        demo.wiremock.paginated_cursor:
+            description: >
+                WireMock: read a search endpoint paginated by cursor in a POST body (rest_paginated_request, type cursor,
+                stubs paginated-books-search-*.json): the first request sends the query, the next ones add the cursor
+                read in meta.next_cursor, until it is null
+            help: >
+                Ex: bin/console cleverage:process:execute demo.wiremock.paginated_cursor
+            tasks:
+                search_books:
+                    task: rest_paginated_request
+                    options:
+                        client: wiremock
+                        url: '/paginated/books/search'
+                        method: 'POST'
+                        data: { query: { author: 'Hugo' } }
+                        pagination:
+                            type: cursor
+                            next_path: '[meta][next_cursor]'
+                    outputs: [ decode ]
+
+                decode:
+                    task: transformer
+                    options:
+                        transformers:
+                            json_decode: ~
+                            property_accessor:
+                                property_path: '[data]'
+                    outputs: [ iterate ]
+
+                iterate:
+                    task: input_iterator
+                    outputs: [ debug ]
+
+                debug:
+                    task: debug

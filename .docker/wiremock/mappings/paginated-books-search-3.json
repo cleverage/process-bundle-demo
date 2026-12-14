@@ -1,0 +1,32 @@
+{
+  "name": "Pagination by cursor in a POST body (rest_paginated_request, type cursor): page 3 of 3, the next cursor is in meta.next_cursor",
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/paginated/books/search",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.query[?(@.author == 'Hugo')]"
+      },
+      {
+        "matchesJsonPath": "$[?(@.cursor == 'c3')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": [
+        {
+          "title": "Ruy Blas",
+          "author": "Victor Hugo"
+        }
+      ],
+      "meta": {
+        "next_cursor": null
+      }
+    }
+  }
+}

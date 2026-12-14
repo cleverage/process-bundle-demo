@@ -21,15 +21,18 @@ cases (status codes, transport errors...) can be reproduced at will.
 
 ### Use cases
 
-| Process                         | Stub(s) (`.docker/wiremock/mappings/`)                 | Shows                                                                                         |
-|---------------------------------|--------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| `demo.wiremock.get_json`        | `books-list.json`                                      | Static JSON response read from a body file (`bodyFileName`), decoded and iterated             |
-| `demo.wiremock.path_templating` | `books-get.json`                                       | Matching on a path pattern (`urlPathPattern`), response built from the requested id           |
-| `demo.wiremock.post_json`       | `books-create.json`, `books-create-invalid.json`       | Matching on the JSON body (`matchesJsonPath`), stub priorities, `422` sent to `error_outputs` |
-| `demo.wiremock.error_codes`     | `books-not-found.json`, `books-server-error.json`      | `404` / `500` responses with `error_strategy: skip` and `error_outputs`                       |
-| `demo.wiremock.authentication`  | `authors-authorized.json`, `authors-unauthorized.json` | Matching on a header (bearer token), with a lower priority fallback stub (`401`)              |
-| `demo.wiremock.fault`           | `fault-connection-reset.json`                          | Fault injection (`CONNECTION_RESET_BY_PEER`): transport error, the process fails              |
-| `demo.wiremock.verify_requests` | `books-list.json`, `books-get.json`                    | Admin API: reset the request journal, call the API, count the received requests               |
+| Process                          | Stub(s) (`.docker/wiremock/mappings/`)                 | Shows                                                                                         |
+|----------------------------------|--------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| `demo.wiremock.get_json`         | `books-list.json`                                      | Static JSON response read from a body file (`bodyFileName`), decoded and iterated             |
+| `demo.wiremock.path_templating`  | `books-get.json`                                       | Matching on a path pattern (`urlPathPattern`), response built from the requested id           |
+| `demo.wiremock.post_json`        | `books-create.json`, `books-create-invalid.json`       | Matching on the JSON body (`matchesJsonPath`), stub priorities, `422` sent to `error_outputs` |
+| `demo.wiremock.error_codes`      | `books-not-found.json`, `books-server-error.json`      | `404` / `500` responses with `error_strategy: skip` and `error_outputs`                       |
+| `demo.wiremock.authentication`   | `authors-authorized.json`, `authors-unauthorized.json` | Matching on a header (bearer token), with a lower priority fallback stub (`401`)              |
+| `demo.wiremock.fault`            | `fault-connection-reset.json`                          | Fault injection (`CONNECTION_RESET_BY_PEER`): transport error, the process fails              |
+| `demo.wiremock.verify_requests`  | `books-list.json`, `books-get.json`                    | Admin API: reset the request journal, call the API, count the received requests               |
+| `demo.wiremock.paginated_page`   | `paginated-books-page-*.json`                          | `rest_paginated_request` by page number (`page`, `per_page`), until a page is not full        |
+| `demo.wiremock.paginated_cursor` | `paginated-books-search-*.json`                        | `rest_paginated_request` by cursor in a `POST` body (`meta.next_cursor`), matched on the body |
+| `demo.wiremock.paginated_link`   | `paginated-authors-page-*.json`                        | `rest_paginated_request` following the `Link` header (absolute then relative `next` URL)      |
 
 Run them with `bin/console cleverage:process:execute <process>` (`make bash` first).
 
