@@ -1,0 +1,27 @@
+{
+  "name": "Pagination by Link header (rest_paginated_request, type link): page 2 of 3, relative next link",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/paginated/authors",
+    "queryParameters": {
+      "page": {
+        "equalTo": "2"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json",
+      "Link": "</api/paginated/authors?page=3>; rel=\"next\", </api/paginated/authors>; rel=\"first\""
+    },
+    "jsonBody": [
+      {
+        "name": "Gustave Flaubert"
+      },
+      {
+        "name": "Honoré de Balzac"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Pagination by page number (rest_paginated_request, type page): page 1 of 3, 2 books per page",
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/paginated/books",
+    "queryParameters": {
+      "page": {
+        "equalTo": "1"
+      },
+      "per_page": {
+        "equalTo": "2"
+      },
+      "status": {
+        "equalTo": "published"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": [
+        {
+          "id": 1,
+          "title": "Les Misérables"
+        },
+        {
+          "id": 2,
+          "title": "Notre-Dame de Paris"
+        }
+      ],
+      "meta": {
+        "page": 1
+      }
+    }
+  }
+}
