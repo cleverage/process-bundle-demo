@@ -2,7 +2,15 @@
 cleverage_ui_process:
     security:
         # Roles that can be granted to a user from the user form
-        roles: ['ROLE_ADMIN']
+        roles: ['ROLE_ADMIN', 'ROLE_DEMO_OPERATOR']
+        # Permissions on the processes: the first rule matching the process code gives the roles granted to view,
+        # execute and schedule it (omitted: every user; ROLE_ADMIN is always granted). Without rule, every user is
+        # granted everything. See the demo.ui.permissions process.
+        permissions:
+            - processes: ['demo.ui.permissions']
+              view: ['ROLE_DEMO_OPERATOR']
+              execute: ['ROLE_DEMO_OPERATOR']
+              schedule: ['ROLE_DEMO_OPERATOR']
     logs:
         # Store the logs of the process executions in database (log_record table)
         store_in_database: true

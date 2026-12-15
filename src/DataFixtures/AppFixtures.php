@@ -33,6 +33,13 @@ class AppFixtures extends Fixture
 
         $manager->persist($admin);
 
+        // A user without role: see the demo.ui.permissions process
+        $user = new User();
+        $user->setEmail('user@clever-age.com');
+        $user->setPassword($this->passwordEncoder->hashPassword($user, 'user@clever-age.com'));
+
+        $manager->persist($user);
+
         $manager->flush();
     }
 }
