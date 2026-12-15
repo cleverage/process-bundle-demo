@@ -17,7 +17,7 @@
         "cleverage/process-bundle": "^6.0",
         "cleverage/rest-process-bundle": "^4.1",
         "cleverage/soap-process-bundle": "^4.0",
-        "cleverage/ui-process-bundle": "^4.0",
+        "cleverage/ui-process-bundle": "^4.1",
         "doctrine/dbal": "^4.4",
         "doctrine/doctrine-migrations-bundle": "^3.7 || ^4",
         "league/flysystem-bundle": "^3.7",
