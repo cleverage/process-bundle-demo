@@ -1,0 +1,23 @@
+cleverage_process:
+    configurations:
+        demo.ui.permissions:
+            description: >
+                Permissions on the processes (cleverage/ui-process-bundle#336, 4.1): this process is restricted to
+                ROLE_DEMO_OPERATOR by the "cleverage_ui_process.security.permissions" rule of
+                config/packages/cleverage_ui_process.yaml (view its executions and logs, execute and schedule it);
+                the other processes stay granted to every user.
+            help: >
+                Ex (UI): logged in as user@clever-age.com (password: user@clever-age.com), the process list does not
+                show demo.ui.permissions, its executions and logs are hidden, and
+                /process?routeName=cleverage_ui_process_launch&process=demo.ui.permissions answers 403. Logged in as
+                admin@clever-age.com, grant ROLE_DEMO_OPERATOR to user@clever-age.com (Users > User List > Edit):
+                after logging in again, the user can launch it and see its executions.
+            options:
+                ui:
+                    ui_launch_mode: form
+            tasks:
+                log:
+                    task: logger
+                    options:
+                        level: info
+                        message: 'Restricted process launched by {{ execution_user }}'
